@@ -1,11 +1,11 @@
 """Trae el pulso de Bitcoin y las noticias, y escribe datos.js. Sin claves y sin costo.   Uso: python3 web/actualizar.py
 Solo guarda título, medio, hora y enlace. Filtra publicidad, preventas y titulares que prometen un precio."""
-import concurrent.futures as cf, datetime as d, email.utils as eu, html, json, pathlib, re, subprocess, sys, urllib.parse, xml.etree.ElementTree as ET
+import concurrent.futures as cf, copy, datetime as d, email.utils as eu, html, json, pathlib, re, subprocess, sys, urllib.parse, xml.etree.ElementTree as ET
 
 AQUI = pathlib.Path(__file__).resolve().parent
 # Solo medios cuyas condiciones dejan enlazar con su titular (leídas el 26-dic-2026: docs/investigacion/2026-12-26-publicar/01-condiciones-de-fuentes.md).
 # No añadir otro sin leer antes las suyas. CriptoNoticias lo permite, sin fines comerciales, desde el 1 de enero de 2027.
-MEDIOS = {"DiarioBitcoin": ("diariobitcoin.com", ["https://www.diariobitcoin.com/feed/"] + [f"https://www.diariobitcoin.com/feed/?paged={n}" for n in (2, 3, 4)], "2026-12-26"),
+MEDIOS = {"DiarioBitcoin": ("diariobitcoin.com", ["https://www.diariobitcoin.com/feed/"] + [f"https://www.diariobitcoin.com/feed/?paged={n}" for n in (2,)], "2026-12-26"),
           "CriptoNoticias": ("criptonoticias.com", ["https://www.criptonoticias.com/feed/"], "2027-01-01")}
 FUERA = re.compile(r"patrocinad|publirreportaje|comunicado de prensa|preventa|presale|casino|apuestas|airdrop|sorteo|memecoin|predicci[oó]n|pron[oó]stic|precio objetivo|podr[ií]a (llegar|alcanzar|subir|caer|dispararse)|"
                    r"llegar[aá] a|\b\d+x\b|an[aá]lisis de precio|mejores? cripto|c[oó]mo comprar|d[oó]nde comprar|señal(es)? de (compra|venta)|frente a (btc|bitcoin)|tocado fondo|inter[eé]s abierto|cae frente|lo que ocurri[oó] hoy|anticipa|repunte|soporte|resistencia clave|(m[aá]s|menos) que el mercado|puntos (frente|en)|aventaja|mercado (d[eé]bil|cae)|mientras cae el|su volumen|m[aá]ximo anual|rebote|(cae|sube|avanza|pierde|gana|cede) \\d", re.I)
@@ -110,17 +110,46 @@ def noticias(antes):
            "economia": elegir([x for x in todo if (eco(x) or tec(x)) and not btc(x) and not cri(x)], n, k, 120)}
     return {c: v for c, v in out.items() if len(v) >= 2}        # una columna con menos de dos no sale
 
+DIA = lambda t: (t - d.date(1970, 1, 1)).days
+def solo_cierres(m):
+    """El mercado tal como lo da la fuente: sin el punto de «ahora» que se le añade abajo."""
+    m = copy.deepcopy(m); v = m.pop("vivo", None)
+    if v: m["filas"] = m["filas"][:v["filas"]]; m["inviernos"][-1], m["ciclos"][-1], m["maximo"], m["maximoDia"] = v["inv"], v["cic"], v["maximo"], v["maximoDia"]
+    return m
+
+def con_ahora(m, usd):
+    """Las gráficas terminan en el precio de este momento y no en el cierre de ayer."""
+    m = solo_cierres(m); hoy = d.datetime.now(d.timezone.utc).date(); n = DIA(hoy); inv, cic = m["inviernos"][-1], m["ciclos"][-1]
+    if n <= m["filas"][-1][0]: return m
+    m["vivo"] = {"filas": len(m["filas"]), "inv": copy.deepcopy(inv), "cic": copy.deepcopy(cic), "maximo": m["maximo"], "maximoDia": m["maximoDia"]}
+    m["filas"].append([n, usd, None, None])
+    k = n - DIA(d.date.fromisoformat(inv["fecha"])); inv["hoy"] = k; inv["actual"] = round((usd / inv["max"] - 1) * 100)
+    if usd < inv["min"]: inv.update({"min": usd, "caida": inv["actual"], "diasMin": k, "fechaMin": str(hoy)})
+    if inv["recupero"] is None and k <= 900: inv["x"].append([k, round((usd / inv["max"] - 1) * 100, 1)])
+    k = n - DIA(d.date.fromisoformat(cic["halving"])); cic["hoy"] = k; cic["x"].append([k, float(f"{usd / cic['p0']:.5g}")])
+    if usd > m["maximo"]: m["maximo"], m["maximoDia"] = usd, str(hoy)
+    return m
+
+def toca(nombre, antes, ahora):
+    """Las fuentes son gratis: solo se les pregunta cuando pueden traer algo nuevo. El precio y las noticias, siempre."""
+    if nombre not in antes or "--todo" in sys.argv: return True
+    horas = (ahora - antes.get("leido", {}).get(nombre, 0)) / 3600; ayer = str(d.datetime.now(d.timezone.utc).date() - d.timedelta(days=1))
+    if nombre == "mercado": return horas >= (12 if antes["mercado"]["ultimoDia"] >= ayer else 1)      # el cierre sale una vez al día
+    return horas >= 1 if nombre == "miedo" else True
+
 def main():
     f = AQUI / "datos.js"; ahora = int(d.datetime.now(d.timezone.utc).timestamp())
     try: antes = json.loads(f.read_text()[len("window.DATOS="):].rstrip().rstrip(";"))
     except (OSError, ValueError): antes = {}
     dat = {"hecho": ahora, "leido": dict(antes.get("leido", {}))}; fallos = []
     for nombre, fn in (("pulso", pulso), ("mercado", mercado), ("miedo", miedo), ("noticias", lambda: noticias(antes.get("noticias", {})))):
+        if not toca(nombre, antes, ahora): dat[nombre] = antes[nombre]; continue
         try: dat[nombre] = fn(); dat["leido"][nombre] = ahora
         except Exception as ex:
             fallos.append(nombre); print(f"FALLÓ {nombre}: {type(ex).__name__}: {str(ex)[:140]}", file=sys.stderr)
             if nombre not in antes: raise SystemExit(f"no hay lectura anterior de «{nombre}»: no se escribe nada")
             dat[nombre] = antes[nombre]
+    dat["mercado"] = con_ahora(dat["mercado"], dat["pulso"]["usd"]) if "pulso" not in fallos else dat["mercado"]
     # «desde ayer» solo si el precio es de ahora y el último cierre es de ayer u hoy; si no, no se dice
     hoy = d.datetime.now(d.timezone.utc).date(); cierre = {x[0]: x[1] for x in dat["mercado"]["filas"][-3:]}.get((hoy - d.date(1970, 1, 1)).days - 1)
     dat["pulso"]["cambio"] = round((dat["pulso"]["usd"] / cierre - 1) * 100, 1) if cierre and "pulso" not in fallos else None
