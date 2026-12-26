@@ -1,0 +1,67 @@
+<main id="inicio">
+<div class="portada"><div class="ancho">
+ <div class="escena"><img src="/img/club.jpg" width="1536" height="1024" alt="Un grupo de amigos conversa y se ríe en una mesa, de noche, bajo el letrero del club" fetchpriority="high"><svg viewBox="80 246 1022 772" stroke-width="30" aria-hidden="true"><use href="#hc" x="80" y="246" width="1022" height="772"/></svg></div>
+ <div class="texto"><h1>Si holdeas Bitcoin, estás en tu casa</h1>
+ <p>Unos llevamos años en esto y otros apenas están empezando. Aquí compartimos lo que vamos aprendiendo.</p>
+ <div class="acciones"><a class="boton" href="#precio">Ver cómo está Bitcoin hoy</a><a href="/aprende/">Aprender de Bitcoin</a></div></div>
+</div></div>
+
+<section class="panel" id="precio"><div class="ancho">
+ <h2>Cómo está Bitcoin hoy</h2><p class="entrada">El precio, cuánto falta para el halving y cómo está el ánimo de la gente.</p>
+ <div class="rangos" id="rangos" role="group" aria-label="Período de la gráfica"><button type="button" data-r="365" aria-pressed="false">1 año</button><button type="button" data-r="1461" aria-pressed="true">4 años</button><button type="button" data-r="0" aria-pressed="false">Desde 2010</button></div>
+ <div class="leyenda" id="ley-precio"></div><div class="grafica" id="g-precio"></div><p class="chico" id="n-precio"></p>
+ <div class="lecturas">
+  <div><h3>¿Cuánto falta para el halving?</h3><p class="grande" id="h-dias"></p><div class="regla" role="img" id="h-regla"><i></i></div><p class="explica" id="h-nota"></p><ul class="filas" id="h-filas" style="margin-top:16px"></ul></div>
+  <div><h3>¿Cómo está el ánimo?</h3><p class="grande" id="m-hoy"></p><div class="regla" role="img" id="m-regla"><i></i></div><p class="explica">Es el índice de miedo y avaricia de <a href="https://alternative.me/crypto/fear-and-greed-index/">Alternative.me</a>. Cerca de 0, la gente está asustada. Cerca de 100, está eufórica.</p><ul class="filas" id="m-antes" style="margin-top:16px"></ul><p class="chico" id="m-anual" style="margin-top:12px"></p></div>
+ </div>
+ <details class="uno"><summary>Medias móviles y otros indicadores</summary><ul class="indica" id="indica" style="border-top:0"></ul></details>
+</div></section>
+
+<section id="noticias"><div class="ancho"><h2>Noticias</h2><p class="entrada" id="n-hora"></p>
+ <div class="tres">@@NOTICIAS@@</div>
+</div></section>
+
+@@APRENDE@@<section id="dca"><div class="ancho">
+ <h2>Cómo funciona el DCA dinámico</h2>
+ <p class="entrada">El DCA normal es poner la misma cantidad cada semana o cada mes, sin importar el precio. En el dinámico también compras siempre, pero pones más dinero cuando está barato y menos cuando está caro. De las dos formas, tus bitcoins siempre van aumentando.</p>
+ <div class="caja"><form id="f-dca">
+   <label for="d-monto">¿Cuánto pondrías normalmente?</label><div class="dolar"><span aria-hidden="true">US$</span><input id="d-monto" inputmode="numeric" value="50" maxlength="7"></div>
+   <label for="d-paso">¿Cada cuánto?</label><select id="d-paso"><option value="7">Cada semana</option><option value="14">Cada dos semanas</option><option value="mes" selected>Cada mes</option></select>
+   <label for="d-desde">¿Desde cuándo?</label><select id="d-desde"><option value="2018-01-15">Enero de 2018</option><option value="2020-01-01">Enero de 2020</option><option value="2021-11-08" selected>El día más caro de 2021</option><option value="2022-11-21">El peor día de 2022</option><option value="2024-01-01">Enero de 2024</option><option value="2025-10-06">El día más caro de 2025</option></select>
+   <p class="explica" style="margin-top:24px"><b style="color:#fff">La regla que usamos:</b> si está a menos de la mitad de su máximo, compras el doble. Si está cerca del máximo, a menos de 20 %, compras la mitad. En el medio, lo de siempre.</p>
+  </form>
+  <div><p class="salida" id="d-salida" aria-live="polite"></p>
+   <h3 style="font-size:20px;letter-spacing:0;margin-top:32px">Lo que tendrías hoy por cada dólar que pusiste</h3><ul class="barras" id="d-barras"></ul>
+   <div class="grafica" id="g-dca" style="margin-top:40px"></div><p class="chico">Cada punto es una compra. Los grandes son cuando compraste el doble; los chiquitos, la mitad.</p></div></div>
+ <ol class="pasos"><li><b>Decide cuánto</b>Que sea dinero que no necesites para la renta ni para una emergencia. Y no pidas prestado para comprar.</li><li><b>Escoge qué día vas a comprar</b>Por semana o por mes da casi lo mismo. Si puedes, déjalo automático para que no se te pase.</li><li><b>Sácalo a tu cartera</b>Cuando juntes una cantidad que te dolería perder, guárdala tú.</li></ol>
+ <p class="chico" style="margin-top:32px;max-width:48em">Hicimos las cuentas como si hubiéramos empezado en cada uno de los 120 meses entre 2015 y 2024. En 111 nos habría ido mejor con el dinámico que con el fijo. Eso sí, la regla la escogimos sabiendo ya lo que pasó, así que no hay garantía de que salga igual. En dólares también puedes pasar años con menos de lo que pusiste. Las cuentas no incluyen comisiones ni impuestos.</p>
+</div></section>
+
+<section class="panel" id="ciclos"><div class="ancho">
+ <h2>Las caídas de antes y la de ahora</h2><p class="entrada">La línea dorada es lo que ha caído Bitcoin desde su último máximo. Las otras son las veces anteriores.</p>
+ <div class="rangos" id="vistas" role="group" aria-label="Qué comparar"><button type="button" data-v="inv" aria-pressed="true">Las caídas</button><button type="button" data-v="hal" aria-pressed="false">Desde cada halving</button></div>
+ <div class="leyenda" id="ley-ciclos"></div><div class="grafica" id="g-ciclos"></div><p class="chico" id="n-ciclos"></p>
+ <details class="uno"><summary>Ver los números de cada caída</summary><div class="tabla" tabindex="0" role="region" aria-label="Los números de cada caída"><table><thead><tr><th scope="col">Máximo</th><th scope="col">Precio</th><th scope="col">Cuánto cayó</th><th scope="col">Días hasta el fondo</th><th scope="col">Días en recuperarse</th></tr></thead><tbody id="t-ciclos"></tbody></table></div></details>
+ <p style="margin-top:24px"><a href="/ciclos-de-bitcoin/">¿Existe el ciclo de cuatro años?</a></p>
+</div></section>
+
+<section class="rango" id="rango"><div class="ancho"><h2>¿Eres camarón, tiburón o ballena?</h2><p class="entrada">Seguro has oído hablar de las ballenas de Bitcoin. También hay camarones, cangrejos y hasta pulpos, según cuánto tenga cada quien. Pon lo tuyo y mira cuál te toca.</p>
+ <div class="cuerpo"><div><label for="r-monto" style="margin-top:0">¿Cuánto guardas?</label><div class="monto"><input id="r-monto" inputmode="decimal" autocomplete="off" placeholder="0,01" aria-describedby="r-priv"><div class="unidad" role="group" aria-label="Unidad"><button type="button" data-u="btc" aria-pressed="true">BTC</button><button type="button" data-u="sats" aria-pressed="false">sats</button></div></div>
+  <p class="chico" id="r-priv" style="margin-top:12px">El número se queda en tu pantalla. Nosotros no lo vemos ni lo guardamos, y mejor no se lo cuentes a nadie.</p>
+  <p class="chico" id="r-leido" style="margin-top:12px;color:var(--hueso);min-height:1.5em"></p>
+  <ul class="hechos" id="r-hechos" aria-live="polite"></ul></div>
+  <div class="letrero"><div id="r-imgs"></div><div class="pie"><b id="r-nombre"></b><span id="r-tramo"></span></div></div></div>
+ <ul class="mar" id="mar"></ul>
+ <p class="chico" style="margin-top:24px;max-width:52em">Los nombres y las cantidades son los de <a href="https://research.glassnode.com/bitcoin-supply-distribution/">Glassnode</a> (© Glassnode). Las direcciones, de <a href="https://bitinfocharts.com/top-100-richest-bitcoin-addresses.html">BitInfoCharts</a>, al 25 de diciembre de 2026. Una dirección no es una persona: hay gente con muchas, y una casa de cambio guarda lo de miles en una sola.</p>
+</div></section>
+
+<section class="redes panel"><div class="ancho"><h2>También estamos en Instagram</h2><p class="entrada">Ahí van los memes, las curiosidades y lo básico para el que va llegando.</p>
+ <div class="tres"><div><img src="/img/ig/carnet.jpg" width="1080" height="1350" alt="Meme: carnet de socio del club" loading="lazy"></div><div><img src="/img/ig/hodl.jpg" width="1080" height="1350" alt="De dónde salió la palabra HODL" loading="lazy"></div><div><img src="/img/ig/estafa.jpg" width="1080" height="1350" alt="Cómo reconocer un mensaje de estafa" loading="lazy"></div></div>
+ <p style="margin-top:32px"><a href="https://www.instagram.com/thehodlersclub/">Síguenos en @thehodlersclub</a></p></div></section>
+
+<section id="foro"><div class="ancho"><h2>El foro</h2><p class="entrada">Aquí van las historias, las estrategias y los análisis de la gente del club. Esta es la primera.</p>
+ <div class="mesa"><article class="voz"><h3>Vendí en 15.000 y volví a comprar en 30.000</h3><p class="chico" style="margin-top:8px"><b class="quien">Osman</b> · 25 de diciembre de 2026</p>
+  <div class="cuerpo-v"><p>Escuché de Bitcoin por primera vez en 2018, cuando venía de llegar casi a los 20.000 dólares. Empecé a aprender y cometí errores como todo el mundo.</p><p>Vendí en 15.000 porque pensaba que iba a retroceder, como ya lo había hecho varias veces. Pero siguió subiendo. Compré otra vez en 30.000 por FOMO, y ya solo me alcanzó para la mitad. Después se fue a 69.000.</p><p>Esto es mucho de informarse, de estudiar y de tener paciencia. Ahora hago DCA dinámico y no vuelvo a tratar de adivinar.</p></div></article><div><h3>¿Quieres que salga la tuya?</h3><p class="entrada">Pronto la vas a poder escribir aquí mismo. Mientras tanto, cuéntala en los comentarios de nuestro Instagram y escogemos las mejores para publicarlas.</p><p style="margin-top:24px"><a class="boton" href="https://www.instagram.com/thehodlersclub/">Ir a Instagram</a></p></div></div>
+</div></section>
+<section class="lugar" id="boletin"><div class="cielo"><img src="/img/azotea-ancha.jpg" width="1536" height="1024" alt="Un grupo de amigos mira el amanecer desde una azotea" loading="lazy"></div><div class="ancho"><div class="recibe" style="margin-top:32px"><div><h2>El correo del club</h2><p class="entrada">Estamos preparando un correo gratis que sale cada día: el precio, cómo está el ánimo del mercado, las noticias y algo curioso. Así se va a ver.</p><p class="entrada">Avisamos en Instagram el día que abra.</p><p style="margin-top:24px"><a class="boton" href="https://www.instagram.com/thehodlersclub/">Seguir a @thehodlersclub</a></p></div><article class="boletin" aria-label="Muestra del correo"><p class="chico" id="b-fecha"></p><h3 id="b-titulo"></h3><ul id="b-cif"></ul><ul id="b-not"></ul><p style="margin-top:12px;line-height:1.35"><b>Lo curioso:</b> en 2010 un señor pagó 10.000 bitcoins por dos pizzas. Lo contó en un foro, cuatro días después de pedirlas.</p></article></div></div></section>
+</main>
