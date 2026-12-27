@@ -2,7 +2,7 @@
 Portada y guías salen escritas en el HTML (para que Google las lea); lo interactivo corre encima. Sin dependencias."""
 import datetime as d, hashlib, html, json, pathlib, re, shutil, sys
 AQUI = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(AQUI)); sys.path.insert(0, str(AQUI / "fuente"))
-import actualizar, contenidos as C
+import actualizar, contenidos as C, custodia as K
 SITIO, DIST, PUB = "https://thehodlersclub.com", AQUI / "dist", AQUI / "publico"
 IG = "https://www.instagram.com/thehodlersclub/"
 MES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
@@ -21,7 +21,9 @@ R = {
  "que-es": ("/aprende/que-es-bitcoin/", "Qué es Bitcoin", "Qué es Bitcoin y cómo funciona, explicado fácil", "Qué es Bitcoin, quién lo controla, cómo funciona y lo que debes saber antes de comprar. Explicado en español, sin tecnicismos y con fuentes."),
  "21-millones": ("/aprende/por-que-solo-21-millones-de-bitcoin/", "Por qué solo 21 millones", "Por qué solo habrá 21 millones de bitcoins", "Por qué Bitcoin tiene un límite de 21 millones, cuántos han salido hasta hoy, cuándo saldrá el último y qué es un satoshi."),
  "halving": ("/halving/", "Qué es el halving", "Cuánto falta para el próximo halving de Bitcoin", "Cuenta regresiva para el próximo halving de Bitcoin: días y bloques que faltan, fecha estimada, qué es y qué pasó en los cuatro anteriores."),
- "guardar": ("/aprende/como-guardar-bitcoin/", "Cómo guardarlo", "Cómo guardar Bitcoin de forma segura", "Dejarlo en una casa de cambio o guardarlo tú: qué puede fallar en cada caso y cómo anotar y comprobar tus 12 o 24 palabras."),
+ "guardar": ("/aprende/como-guardar-bitcoin/", "Cómo guardarlo", "Cómo guardar Bitcoin de forma segura, paso a paso", "Casa de cambio, billetera en el teléfono o billetera fría: qué puede fallar en cada una, cuál te conviene y cómo pasar tus bitcoins paso a paso."),
+ "frias": ("/aprende/billeteras-frias-ledger-trezor/", "Billeteras frías: Ledger y Trezor", "Billeteras frías para Bitcoin: Ledger, Trezor y otras", "Qué es una billetera fría, en qué se diferencian Ledger y Trezor, qué ha fallado en cada marca y cómo comprarla sin caer en una estafa. Sin enlaces de afiliado."),
+ "semilla": ("/aprende/como-guardar-las-12-o-24-palabras/", "Guardar las 12 o 24 palabras", "Cómo guardar tus 12 o 24 palabras: papel, acero y dónde", "Placas y cápsulas de acero que aguantan fuego y agua, cuáles salieron mejor en las pruebas, dónde guardar las palabras de tu billetera y qué no hacer."),
  "estafas": ("/aprende/estafas-de-bitcoin/", "Cómo reconocer una estafa", "Estafas de Bitcoin: cómo reconocerlas", "Tres señales para reconocer una estafa de Bitcoin antes de responder, y lo que ninguna empresa seria te va a pedir."),
  "palabras": ("/aprende/glosario-de-bitcoin/", "Palabras que vas a oír", "Glosario de Bitcoin en español: HODL, sats, DCA y más", "Qué quieren decir HODL, sats, DCA, FOMO, ATH, semilla, cartera fría, LTV y otras palabras que se usan en Bitcoin."),
  "dca": ("/calculadora-dca-bitcoin/", "DCA dinámico", "Calculadora DCA de Bitcoin: DCA dinámico y DCA fijo", "Calcula cuánto tendrías hoy si hubieras comprado Bitcoin cada semana o cada mes. Compara el DCA dinámico, el fijo y comprar todo de una vez, con precios reales."),
@@ -38,9 +40,9 @@ R = {
  "expertos": ("/aprende/predicciones-de-bitcoin/", "Lo que han dicho los expertos", "Predicciones de Bitcoin: qué dijeron los expertos y qué pasó", "Las predicciones famosas sobre el precio de Bitcoin y lo que pasó de verdad, más lo que dicen hoy para 2030 y 2036 y qué gana cada uno."),
  "historias": ("/historias-de-bitcoin/", "Historias", "Historias de Bitcoin: las pizzas, el basurero y otras reales", "Historias reales de Bitcoin: las pizzas de 10.000 bitcoins, los 8.000 perdidos en un basurero, la caña de pescar, el minero casero y más."),
 }
-GRUPOS = [("Para empezar", ["que-es", "21-millones", "halving", "guardar", "estafas", "palabras"]), ("Estrategias", ["dca", "retiro", "garantia", "impuestos"]),
-          ("Para entenderlo mejor", ["ciclos-4", "miedo", "liquidez", "oro", "romper", "cuantica", "expertos"]), ("Historias y más", ["historias", "rango"])]
-SIGUE = {"que-es": ["21-millones", "guardar", "dca"], "21-millones": ["halving", "rango", "oro"], "halving": ["ciclos-4", "21-millones", "dca"], "guardar": ["estafas", "garantia", "que-es"], "estafas": ["guardar", "palabras", "historias"], "palabras": ["que-es", "historias", "halving"],
+GRUPOS = [("Para empezar", ["que-es", "21-millones", "halving", "palabras", "historias", "rango"]), ("Guardarlo bien", ["guardar", "frias", "semilla", "estafas"]), ("Estrategias", ["dca", "retiro", "garantia", "impuestos"]),
+          ("Para entenderlo mejor", ["ciclos-4", "miedo", "liquidez", "oro", "romper", "cuantica", "expertos"])]
+SIGUE = {"que-es": ["21-millones", "guardar", "dca"], "21-millones": ["halving", "rango", "oro"], "halving": ["ciclos-4", "21-millones", "dca"], "guardar": ["frias", "semilla", "estafas"], "frias": ["semilla", "guardar", "estafas"], "semilla": ["frias", "guardar", "historias"], "estafas": ["frias", "guardar", "palabras"], "palabras": ["que-es", "historias", "halving"],
          "dca": ["ciclos-4", "retiro", "miedo"], "retiro": ["garantia", "dca", "impuestos"], "garantia": ["retiro", "impuestos", "ciclos-4"], "impuestos": ["dca", "garantia", "retiro"], "ciclos-4": ["halving", "liquidez", "miedo"], "miedo": ["ciclos-4", "dca", "expertos"], "rango": ["21-millones", "historias", "guardar"],
          "liquidez": ["ciclos-4", "oro", "expertos"], "oro": ["dca", "liquidez", "21-millones"], "romper": ["cuantica", "historias", "que-es"], "cuantica": ["romper", "guardar", "estafas"], "expertos": ["ciclos-4", "liquidez", "miedo"], "historias": ["rango", "guardar", "que-es"]}
 
@@ -120,9 +122,10 @@ pagina("/", "The Hodlers Club: Bitcoin en español, precio, ciclos, DCA y guías
 # aprende
 pagina("/aprende/", "Aprende de Bitcoin: guías y calculadoras en español", "Guías cortas de Bitcoin en español, con fuentes: qué es, cómo guardarlo, halving, DCA, retiro, préstamos, impuestos, ciclos e historias.", f'<main>\n{BARRA}<section class="titular"><div class="ancho"><h1>Aprende de Bitcoin</h1><p class="entrada">Guías cortas y calculadoras. Cada una lleva sus fuentes al final.</p>{temas()}</div></section></main>\n')
 # guías de texto
-for k in ("que-es", "21-millones", "guardar", "estafas", "palabras", "liquidez", "oro", "romper", "cuantica", "expertos"):
+for k in ("que-es", "21-millones", "estafas", "palabras", "liquidez", "oro", "romper", "cuantica", "expertos"):
     t = C.TEXTO[k][2].replace('<span id="emi"></span>', f'Hasta hoy ha salido el {cm(PU["emitido"])} %.')
-    guia(k, {"palabras": "Glosario de Bitcoin", "guardar": "Cómo guardar Bitcoin", "estafas": "Cómo reconocer una estafa de Bitcoin", "romper": "Las veces que Bitcoin casi se rompe", "cuantica": "¿La computación cuántica puede romper Bitcoin?", "expertos": "Qué han dicho los expertos del precio, y qué pasó", "liquidez": "La liquidez, la Reserva Federal y Bitcoin", "oro": "¿Bitcoin, oro o dólares?", "21-millones": "Por qué solo habrá 21 millones de bitcoins"}.get(k, C.TEXTO[k][1]), t)
+    guia(k, {"palabras": "Glosario de Bitcoin", "estafas": "Cómo reconocer una estafa de Bitcoin", "romper": "Las veces que Bitcoin casi se rompe", "cuantica": "¿La computación cuántica puede romper Bitcoin?", "expertos": "Qué han dicho los expertos del precio, y qué pasó", "liquidez": "La liquidez, la Reserva Federal y Bitcoin", "oro": "¿Bitcoin, oro o dólares?", "21-millones": "Por qué solo habrá 21 millones de bitcoins"}.get(k, C.TEXTO[k][1]), t)
+for k, t in (("guardar", "Cómo guardar Bitcoin"), ("frias", "Billeteras frías: Ledger, Trezor y otras"), ("semilla", "Cómo guardar tus 12 o 24 palabras")): guia(k, t, K.TEXTO[k])
 CALC = ("calculadoras.js",)
 guia("retiro", "Retirarse con Bitcoin", C.TEXTO["retiro"][2], CALC); guia("garantia", "Préstamo con garantía en Bitcoin", C.TEXTO["garantia"][2], CALC)
 guia("impuestos", "Tax-loss harvesting con Bitcoin", (AQUI / "fuente/impuestos.html").read_text())

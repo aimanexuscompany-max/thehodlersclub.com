@@ -150,3 +150,11 @@ details{border-bottom:1px solid var(--linea)}details summary{cursor:pointer;list
 .pulso dt a{color:inherit;text-decoration-color:var(--linea);text-underline-offset:3px}.pulso dl>div{align-content:start}
 .rango.suelto{background:none;padding:0;border:0}.rango.suelto .cuerpo{margin-top:40px}
 .tabla.justa table{min-width:0}@media(max-width:600px){.tabla.justa th,.tabla.justa td{padding-inline:6px;font-size:16px}.tabla.justa th:first-child,.tabla.justa td:first-child{padding-left:0}}
+/* guías de autocustodia */
+.letrero-g{float:right;width:min(380px,38%);height:auto;border-radius:20px;margin:8px 0 28px 56px}.guia .sub{clear:none}.guia .tabla{clear:both}
+.ficha table{min-width:0}.ficha th[scope=row]{text-align:left;color:var(--blanco);font-weight:700}.ficha td{text-align:left;vertical-align:top;line-height:1.35}.ficha th{text-align:left;vertical-align:top;line-height:1.35}
+.notas-l :is(td,th):nth-child(2),.notas-l th:first-child{text-align:left}.notas-l th[scope=row]{text-align:left;color:var(--blanco);font-weight:600;line-height:1.3}
+.aviso-g{border:2px solid #F7931A;border-radius:16px;padding:20px 24px;margin-top:32px;max-width:760px;clear:both}.aviso-g p{line-height:1.45}.aviso-g b{color:var(--blanco)}.aviso-g a{color:var(--oro-claro)}
+@media(max-width:860px){.letrero-g{float:none;display:block;width:100%;aspect-ratio:3/2;object-fit:cover;margin:24px 0 8px}
+ .ficha thead{display:none}.ficha table,.ficha tbody,.ficha tr,.ficha th,.ficha td{display:block;border:0;padding:0}.ficha tr{border-bottom:1px solid var(--linea);padding-block:16px}.ficha th[scope=row]{font-size:20px;margin-bottom:6px}.ficha td+td{margin-top:6px}.ficha td[data-n]::before{content:attr(data-n) ": ";color:var(--tenue)}}
+@media(max-width:600px){.notas-l td:nth-child(2),.notas-l th:nth-child(2){display:none}}
